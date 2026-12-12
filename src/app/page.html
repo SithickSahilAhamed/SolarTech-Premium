@@ -22,6 +22,7 @@
       </div>
       <div>
         @if (site.company().storefront; as storefront) { <img class="store-photo" [src]="storefront" [alt]="site.tr('Hi Tech Solar Energy Solution storefront','ஹைடெக் சோலார் எனர்ஜி சொல்யூஷன் கடை முகப்பு')" loading="lazy"> }
+        <img class="store-photo shop-interior" src="/assets/media/shop-interior.webp" [alt]="site.tr('Solar and electrical equipment inside the Vaniyambadi shop','வாணியம்பாடிக் கடையில் உள்ள சூரிய மின் மற்றும் மின் சாதனங்கள்')" loading="lazy" width="251" height="179">
         <aside class="panel location-card"><span class="topic-icon" data-category="solar"><lucide-icon name="map-pin" /></span><h3>{{ site.tr('Find us in Vaniyambadi','வாணியம்பாடியில் எங்களைச் சந்தியுங்கள்') }}</h3><p>{{ site.tr(site.company().address, site.company().addressTa) }}</p><a class="text-link" [href]="listing" target="_blank" rel="noopener">{{ site.tr('View the Google Maps listing','Google Maps பட்டியலைப் பாருங்கள்') }} <lucide-icon name="arrow-up-right" size="17" /></a><br><a class="text-link" [href]="site.storefrontOnMaps" target="_blank" rel="noopener">{{ site.tr('See the original storefront photo','அசல் கடை முகப்புப் படத்தைப் பாருங்கள்') }} <lucide-icon name="arrow-up-right" size="17" /></a></aside>
       </div>
     </div></section>
@@ -38,7 +39,8 @@
     </div></section>
   }
   @case ('services') {
-    <section class="section"><div class="container">
+    <solar-featured-services />
+    <section class="section catalogue-section"><div class="container">
       <p class="availability">{{ site.tr('Ask the shop about current availability and installation options.', 'தற்போதைய கிடைப்பு மற்றும் நிறுவல் தேர்வுகளைக் கடையில் விசாரியுங்கள்.') }}</p>
       <ng-container [ngTemplateOutlet]="filters" />
       <ng-container [ngTemplateOutlet]="catalogueCards" />
@@ -76,6 +78,19 @@
     } @else { <ng-container [ngTemplateOutlet]="missing" /> }
   }
   @case ('projects') {
+    <section class="section project-photo-section"><div class="container">
+      <div class="work-cover" solarDepth>
+        <img src="/assets/media/rooftop-array.webp" alt="" width="251" height="179" fetchpriority="high">
+        <div><h2>{{ site.tr('Powering a Sustainable Future','நிலையான எதிர்காலத்துக்கு ஆற்றல்') }}</h2><p>{{ site.tr('See rooftop systems and solar equipment up close.','மேற்கூரை அமைப்புகளையும் சூரிய மின் சாதனங்களையும் அருகில் பாருங்கள்.') }}</p></div>
+      </div>
+      <div class="filter-bar" role="group" [attr.aria-label]="site.tr('Installation photo categories','நிறுவல் பட வகைகள்')">
+        <button class="filter" type="button" (click)="mediaFilter.set('all')" [attr.aria-pressed]="mediaFilter() === 'all'">{{ site.tr('All photos','அனைத்துப் படங்களும்') }}</button>
+        @for (key of ['solar', 'heating', 'power']; track key) {
+          <button class="filter" type="button" (click)="mediaFilter.set(key)" [attr.aria-pressed]="mediaFilter() === key">{{ site.label($any(categories)[key]) }}</button>
+        }
+      </div>
+      <solar-gallery class="editorial-gallery" [photos]="mediaPhotos()" />
+    </div></section>
     <section class="section"><div class="container">
       <div class="filter-bar" [attr.aria-label]="site.tr('Project categories','திட்ட வகைகள்')">
         <button class="filter" type="button" (click)="filter.set('all')" [attr.aria-pressed]="filter() === 'all'">{{ site.tr('All projects','அனைத்துத் திட்டங்கள்') }}</button>
@@ -105,25 +120,7 @@
     } @else { <ng-container [ngTemplateOutlet]="missing" /> }
   }
   @case ('solar-calculator') { <solar-calculator /> }
-  @case ('contact') {
-    <section class="section"><div class="container contact-grid">
-      <section class="contact-details">
-        <h2>{{ site.company().name }}</h2>
-        @if (site.company().storefront; as storefront) { <img class="store-photo" [src]="storefront" [alt]="site.tr('Business storefront','கடை முகப்பு')" loading="lazy"> }
-        <div class="contact-line"><lucide-icon name="map-pin" size="21" /><div><strong>{{ site.tr('Shop address','கடை முகவரி') }}</strong><p>{{ site.tr(site.company().address,site.company().addressTa) }}</p></div></div>
-        <div class="contact-line"><lucide-icon name="phone" size="21" /><div><strong>{{ site.tr('Phone','தொலைபேசி') }}</strong><p><a [href]="site.tel()">{{ site.company().phone }}</a></p></div></div>
-        <div class="contact-line"><lucide-icon name="clock-3" size="21" /><div><strong>{{ site.tr('Business hours','கடை வேலை நேரம்') }}</strong><p>{{ site.tr(site.company().hours, site.company().hoursTa) }}</p></div></div>
-        <div class="actions">
-          <a class="button button-outline" [href]="directions" target="_blank" rel="noopener"><lucide-icon name="navigation" size="17" /> {{ site.tr('Get Directions','வழியைப் பெறுங்கள்') }}</a>
-          <a class="button button-outline" [href]="site.tel()">{{ site.tr('Call Now','இப்போது அழையுங்கள்') }}</a>
-          <a class="text-link" [href]="site.storefrontOnMaps" target="_blank" rel="noopener">{{ site.tr('See storefront photo','கடை முகப்புப் படத்தைப் பாருங்கள்') }} <lucide-icon name="arrow-up-right" size="16" /></a>
-          @if (site.whatsapp(); as chat) { <a class="button button-outline" [href]="chat" target="_blank" rel="noopener">WhatsApp</a> }
-        </div>
-        <iframe class="map" [src]="site.map" [title]="site.tr('Google Maps shop location','கடை இருப்பிடத்தின் Google Maps வரைபடம்')" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-      </section>
-      <solar-enquiry id="enquiry" />
-    </div></section>
-  }
+  @case ('contact') { <solar-contact [includeMap]="true" /> }
   @case ('reviews') {
     <section class="section"><div class="container">
       <div class="panel reviews-summary google-content">
@@ -136,9 +133,9 @@
         <div class="actions"><a class="button button-yellow" [href]="site.readReviews()" target="_blank" rel="noopener">{{ site.tr('Read More Reviews','மேலும் மதிப்புரைகளைப் படியுங்கள்') }} <lucide-icon name="arrow-up-right" size="17" /></a>
         @if (site.writeReviews(); as write) { <a class="button button-outline" [href]="write" target="_blank" rel="noopener">{{ site.tr('Write a Review','மதிப்புரை எழுதுங்கள்') }}</a> }</div>
       </div>
-      @if (site.places()?.reviews?.length) {
-        <div class="card-grid review-grid google-content">
-          @for (review of site.places()?.reviews || []; track review.original) {
+      @if (currentReview(); as selectedReview) {
+        <div class="review-carousel google-content" aria-live="polite">
+          @for (review of [selectedReview]; track review.original) {
             <article class="panel review-card">
               <a class="review-author" [href]="review.author.profile || review.original" target="_blank" rel="noopener">
                 @if (review.author.avatar) { <img [src]="review.author.avatar" width="38" height="38" alt="" loading="lazy"> }
@@ -154,11 +151,34 @@
             </article>
           }
         </div>
+        @if (reviewItems().length > 1) {
+          <div class="review-controls">
+            <button type="button" class="icon-button" (click)="reviewIndex.set(reviewIndex() - 1)" [disabled]="reviewIndex() === 0" [attr.aria-label]="site.tr('Previous review','முந்தைய மதிப்புரை')"><lucide-icon name="arrow-left" size="17" /></button>
+            <span>{{ reviewIndex() + 1 }} / {{ reviewItems().length }}</span>
+            <button type="button" class="icon-button" (click)="reviewIndex.set(reviewIndex() + 1)" [disabled]="reviewIndex() >= reviewItems().length - 1" [attr.aria-label]="site.tr('Next review','அடுத்த மதிப்புரை')"><lucide-icon name="arrow-right" size="17" /></button>
+          </div>
+        }
         <p class="google-attribution" translate="no">Google Maps</p>
         @for (source of site.places()?.attribution || []; track source.provider) {
           <p class="google-attribution"><a [href]="source.providerUri || listing" target="_blank" rel="noopener">{{ source.provider }}</a></p>
         }
       } @else { <p class="availability">{{ site.tr('Open the official listing for the full set of customer reviews.', 'அனைத்து வாடிக்கையாளர் மதிப்புரைகளுக்கும் அதிகாரப்பூர்வ பட்டியலைத் திறக்கவும்.') }}</p> }
+    </div></section>
+  }
+  @case ('blog') {
+    <section class="section"><div class="container resource-grid">
+      <article class="prose">
+        <img class="store-photo" src="/assets/media/rooftop-canopy.webp" alt="" loading="lazy" width="251" height="179">
+        <h2>{{ site.tr('What to bring to a rooftop solar consultation','மேற்கூரை சூரிய மின் ஆலோசனைக்கு என்ன கொண்டு வர வேண்டும்') }}</h2>
+        <p>{{ site.tr('Bring a recent electricity bill and a rough idea of the area available on your roof. Note when you use the most electricity and which appliances you would like to keep running in an outage. Those details help narrow down system size and whether backup is worth discussing.', 'சமீபத்திய மின் கட்டணத்தையும் மேற்கூரையில் கிடைக்கும் இடத்தின் தோராய அளவையும் கொண்டு வாருங்கள். அதிக மின்சாரம் பயன்படுத்தும் நேரத்தையும் மின் தடையின்போது இயக்க வேண்டிய சாதனங்களையும் குறித்துக்கொள்ளுங்கள். இவை பொருத்தமான அமைப்பின் அளவையும் மின்காப்புத் தேவையையும் தீர்மானிக்க உதவும்.') }}</p>
+        <a class="text-link" routerLink="/solar-calculator">{{ site.tr('Try the solar calculator','சூரிய மின் கணிப்பானைப் பயன்படுத்துங்கள்') }} <lucide-icon name="arrow-up-right" size="17" /></a>
+      </article>
+      <article class="prose">
+        <img class="store-photo" src="/assets/media/solar-water-heater.webp" alt="" loading="lazy" width="251" height="179">
+        <h2>{{ site.tr('Solar electricity and solar hot water','சூரிய மின்சாரமும் சூரியச் சுடுநீரும்') }}</h2>
+        <p>{{ site.tr('Photovoltaic panels generate electricity. A solar water heater uses sunlight to heat water directly. Start with the need you want to address, then compare options based on roof space and how much electricity or hot water you use.', 'சூரிய மின் பலகைகள் மின்சாரத்தை உற்பத்தி செய்கின்றன. சூரிய நீர் சூடாக்கி சூரிய ஒளியைக் கொண்டு நீரை நேரடியாகச் சூடாக்குகிறது. உங்கள் தேவையைத் தீர்மானித்து, மேற்கூரை இடம் மற்றும் மின்சாரம் அல்லது சூடான நீர் பயன்பாட்டின் அடிப்படையில் தேர்வுகளை ஒப்பிடுங்கள்.') }}</p>
+        <a class="text-link" routerLink="/services/solar-water-heaters">{{ site.tr('Explore solar water heating','சூரிய நீர் சூடாக்கத்தைப் பற்றி அறியுங்கள்') }} <lucide-icon name="arrow-up-right" size="17" /></a>
+      </article>
     </div></section>
   }
   @case ('subsidy') {

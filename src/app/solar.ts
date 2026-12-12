@@ -21,12 +21,13 @@ export function calculateSolar(input: SolarInput, assumptions: Assumptions) {
   const limits = [
     requested,
     input.roof > 0 ? input.roof / assumptions.areaPerKw : requested,
-    input.budget > 0 ? input.budget / assumptions.costPerKw : requested,
+    input.budget > 0 && assumptions.costPerKw > 0 ? input.budget / assumptions.costPerKw : requested,
   ];
   const capacity = Math.max(0, Math.floor(Math.min(...limits) * 10 + 1e-9) / 10);
   const month = Math.round(capacity * assumptions.yieldMonthly);
-  const savings = Math.round(Math.min(month, consumed) * tariff);
+  const usedOnSite = Math.min(month, consumed);
+  const savings = Math.round(usedOnSite * tariff);
   const cost = Math.round(capacity * assumptions.costPerKw);
-  return { capacity, month, annual: month * 12, savings, annualSavings: savings * 12, cost,
+  return { capacity, month, annual: month * 12, savings, annualSavings: savings * 12, displaced: Math.round(usedOnSite * 12), cost,
     payback: savings ? cost / (savings * 12) : 0, constrained: capacity < requested };
 }

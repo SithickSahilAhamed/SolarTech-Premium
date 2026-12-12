@@ -4,6 +4,8 @@ export function validateEnquiry(input) {
   const get = (key) => typeof input[key] === 'string' ? input[key].trim() : '';
   const name = get('name'), city = get('city'), email = get('email'), message = get('message');
   const service = get('service'), product = get('product'), id = get('id');
+  const property = get('property');
+  if (!['', 'residential', 'commercial', 'other'].includes(property)) return null;
   const phone = get('phone').replace(/[.()\s-]/g, '');
   const billText = get('bill');
   const bill = billText === '' ? null : Number(billText);
@@ -12,5 +14,5 @@ export function validateEnquiry(input) {
   if (!/^\+?\d{10,15}$/.test(phone) || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return null;
   if (message.length > 2000 || !slug.test(service) || (product && !slug.test(product))) return null;
   if (bill !== null && (!/^\d+$/.test(billText) || !Number.isSafeInteger(bill) || bill > 10000000)) return null;
-  return { id, name, city, email, message, service, product, phone, bill, consent: true };
+  return { id, name, city, email, message, service, product, property, phone, bill, consent: true };
 }

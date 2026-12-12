@@ -28,7 +28,7 @@
           <div class="admin-table" role="region" tabindex="0" aria-label="Enquiry table">
             <table><thead><tr><th>Received</th><th>Customer</th><th>Contact</th><th>Service / product</th><th>Message</th><th>Status</th></tr></thead>
             <tbody>@for (entry of filtered(); track entry.id) {
-              <tr><td>{{ entry.created_at | date:'mediumDate' }}</td><td>{{ entry.name }}<br>{{ entry.city }}</td><td>{{ entry.phone }}<br>{{ entry.email }}</td><td>{{ entry.service }}<br>{{ entry.product }} @if (entry.bill !== null) { <br>₹{{ entry.bill }} / month }</td><td>{{ entry.message }}</td>
+              <tr><td>{{ entry.created_at | date:'mediumDate' }}</td><td>{{ entry.name }}<br>{{ entry.city }} @if (entry.property) { <br>{{ entry.property }} }</td><td>{{ entry.phone }}<br>{{ entry.email }}</td><td>{{ entry.service }}<br>{{ entry.product }} @if (entry.bill !== null) { <br>₹{{ entry.bill }} / month }</td><td>{{ entry.message }}</td>
                 <td><select class="admin-select" [value]="entry.status" [disabled]="busy()" [attr.aria-label]="'Status for ' + entry.name" (change)="setStatus(entry,$event)">@for (status of statusNames; track status) { <option [value]="status">{{ status }}</option> }</select></td></tr>
             } @empty { <tr><td colspan="6">No enquiries to display.</td></tr> }</tbody></table>
           </div>
@@ -83,7 +83,7 @@
               <form (submit)="saveSettings($event,'calculator')">
                 <div class="field-grid">
                   @for (field of assumptionInputs; track field) {
-                    <label>{{ field }}<input [name]="field" [value]="calculatorValues()[field]" type="number" min=".1" max="10000000" step="any" required></label>
+                    <label>{{ field }}<input [name]="field" [value]="calculatorValues()[field]" type="number" [min]="field === 'costPerKw' ? 0 : .1" max="10000000" step="any" required></label>
                   }
                 </div>
                 <button type="submit" class="button button-yellow" [disabled]="busy()">Save assumptions</button>

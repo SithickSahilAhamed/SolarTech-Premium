@@ -1,0 +1,25 @@
+<section class="section premium-contact" aria-labelledby="contact-title">
+  <div class="container">
+    <header class="contact-heading">
+      <p class="eyebrow">{{ site.tr('GET IN TOUCH', 'தொடர்பு கொள்ளுங்கள்') }}</p>
+      <h2 id="contact-title">{{ site.tr('Discover how HI TECH SOLAR can transform your energy future.', 'HI TECH SOLAR உங்கள் ஆற்றல் எதிர்காலத்தை எப்படி மாற்றும் என்பதை அறியுங்கள்.') }}</h2>
+    </header>
+    <div class="contact-grid">
+      <section class="contact-details">
+        <h3>{{ site.tr('Talk to us in Vaniyambadi', 'வாணியம்பாடியில் எங்களுடன் பேசுங்கள்') }}</h3>
+        <div class="contact-line"><lucide-icon name="map-pin" size="21" /><div><strong>{{ site.tr('Shop address','கடை முகவரி') }}</strong><p>{{ site.tr(site.company().address,site.company().addressTa) }}</p></div></div>
+        <div class="contact-line"><lucide-icon name="phone" size="21" /><div><strong>{{ site.tr('Phone','தொலைபேசி') }}</strong><p><a [href]="site.tel()">{{ site.company().phone }}</a></p></div></div>
+        <div class="contact-line"><lucide-icon name="clock-3" size="21" /><div><strong>{{ site.tr('Business hours','கடை வேலை நேரம்') }}</strong><p>{{ site.tr(site.company().hours, site.company().hoursTa) }}</p></div></div>
+        <div class="actions">
+          <a class="button button-ghost" [href]="directions" target="_blank" rel="noopener"><lucide-icon name="navigation" size="17" /> {{ site.tr('Get Directions','வழியைப் பெறுங்கள்') }}</a>
+          <a class="button button-ghost" [href]="site.tel()">{{ site.tr('Call Now','இப்போது அழையுங்கள்') }}</a>
+          @if (site.whatsapp(); as chat) { <a class="button button-ghost" [href]="chat" target="_blank" rel="noopener">WhatsApp</a> }
+        </div>
+        @if (includeMap()) {
+          <iframe class="map" [src]="site.map" [title]="site.tr('Google Maps shop location','கடை இருப்பிடத்தின் Google Maps வரைபடம்')" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        }
+      </section>
+      <solar-enquiry id="enquiry" />
+    </div>
+  </div>
+</section>

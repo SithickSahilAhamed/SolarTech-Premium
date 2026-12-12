@@ -8,12 +8,15 @@ test('public navigation, metadata, assets, responsive layout and Tamil', async (
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error' && /hydration|Content Security Policy/.test(message.text())) errors.push(message.text()); });
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Power Your Future with Clean Solar Energy/i);
-  await expect(page.getByText('Rooftop solar illustration')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Smart Solar Solutions for Homes & Businesses/i);
+  await expect(page.locator('.hero-visual img')).toHaveAttribute('src', /rooftop-hero\.webp/);
+  await expect(page.locator('.hero-visual img')).toHaveJSProperty('naturalWidth', 1600);
   await expect(page.locator('.hero-visual img')).toHaveJSProperty('complete', true);
   await expect(page.locator('#local-business')).toHaveCount(1);
   if (isMobile) await page.getByRole('button', { name: 'Toggle menu' }).click();
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Products' }).click();
+  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Services' })).toBeVisible();
+  if (isMobile) await page.getByRole('button', { name: 'Toggle menu' }).click();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Products' }).click();
   await expect(page).toHaveTitle(/Solar Products/);
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', '/products');
   await page.getByRole('searchbox', { name: 'Search products' }).fill('batteries');
@@ -35,9 +38,8 @@ test('calculator, service deep links, enquiry response and contact channels', as
   await page.goto('/solar-calculator');
   await page.getByRole('button', { name: 'Calculate Savings' }).click();
   await expect(page.getByRole('alert')).toContainText('Enter a monthly bill');
-  await page.getByLabel('Monthly bill').fill('2400');
+  await page.getByRole('spinbutton', { name: 'Monthly bill (₹)' }).fill('2400');
   await page.getByLabel('Available roof').fill('180');
-  await page.getByRole('button', { name: 'Calculate Savings' }).click();
   await expect(page.locator('.calc-capacity')).toHaveText('1.8 kW');
   await expect(page.getByRole('link', { name: 'Send estimate on WhatsApp' })).toHaveAttribute('href', /wa.me\/919000000000/);
   await page.goto('/services/residential-rooftop-solar');
@@ -48,14 +50,15 @@ test('calculator, service deep links, enquiry response and contact channels', as
   await page.getByLabel('Full name').fill('Fixture Customer');
   await page.getByLabel('Mobile number').fill('+919000000000');
   await page.getByLabel('City or village').fill('Vaniyambadi');
+  await page.getByLabel('Property type').selectOption('residential');
   await page.getByRole('checkbox').check();
-  await page.getByRole('button', { name: 'Send Enquiry' }).click();
+  await page.getByRole('button', { name: 'Request My Solar Quote' }).click();
   await expect(page.getByRole('alert')).toContainText('couldn’t send');
   await page.route('**/api/enquiries', async (route) => {
-    expect(route.request().postDataJSON()).toMatchObject({ name: 'Fixture Customer', consent: true, service: 'residential-rooftop-solar' });
+    expect(route.request().postDataJSON()).toMatchObject({ name: 'Fixture Customer', consent: true, service: 'residential-rooftop-solar', property: 'residential' });
     await route.fulfill({ status: 201, json: { received: true } });
   });
-  await page.getByRole('button', { name: 'Send Enquiry' }).click();
+  await page.getByRole('button', { name: 'Request My Solar Quote' }).click();
   await expect(page.getByRole('status')).toContainText('Your enquiry was received');
 });
 
@@ -153,4 +156,83 @@ test('owner access denies ordinary accounts and supports status changes and CSV 
   expect(Buffer.concat(chunks).toString('utf8')).toContain('"\'=fixture_formula"');
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('table')).toHaveCount(0);
+});
+
+test('featured services, installation video filmstrip and estimate controls', async ({ page, isMobile }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'View Services' }).click();
+  await expect(page).toHaveURL(/#solutions$/);
+  const showcase = page.getByRole('region', { name: 'Featured Solar Services' });
+  await showcase.getByRole('button', { name: 'Solar Water Heating' }).click();
+  await expect(showcase.getByRole('heading', { name: 'Solar Water Heating' })).toBeVisible();
+  await expect(showcase.getByRole('img')).toHaveAttribute('src', /solar-water-heater/);
+
+  const footage = page.getByRole('region', { name: 'See the equipment up close.' });
+  const player = footage.locator('video');
+  const inverter = footage.getByRole('button', { name: 'Inverter installation' });
+  const heater = footage.getByRole('button', { name: 'Solar water heater' });
+  await expect(player).toHaveJSProperty('paused', true);
+  if (isMobile) await inverter.tap();
+  else {
+    await expect(inverter).toBeEnabled();
+    await inverter.press('Enter');
+  }
+  await expect(inverter).toHaveAttribute('aria-pressed', 'true');
+  await expect(heater).toHaveAttribute('aria-pressed', 'false');
+  await expect(player).toHaveAttribute('src', /inverter-walkthrough\.mp4/);
+  await expect.poll(() => player.evaluate((video) => (video as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await heater.click();
+  await expect(heater).toHaveAttribute('aria-pressed', 'true');
+  await expect(heater).toHaveCSS('transform', 'none');
+  await expect(player).toHaveAttribute('src', /water-heater-walkthrough\.mp4/);
+  await expect.poll(() => player.evaluate((video) => (video as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
+  await player.evaluate((video) => (video as HTMLVideoElement).pause());
+
+  await expect(page.locator('.calc-capacity')).toHaveText('2.7 kW');
+  await page.getByRole('slider', { name: 'Adjust monthly bill' }).fill('4800');
+  await expect(page.getByRole('spinbutton', { name: 'Monthly bill (₹)' })).toHaveValue('4800');
+  await expect(page.locator('.calc-capacity')).toHaveText('5 kW');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await expect(page.getByRole('spinbutton', { name: 'Monthly bill (₹)' })).toHaveValue('2500');
+  await expect(page.locator('.calc-capacity')).toHaveText('2.7 kW');
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.getByRole('button', { name: 'Read in Tamil' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('photo depth follows a mouse and stays still with touch or reduced motion', async ({ page, isMobile }) => {
+  await page.goto('/');
+  const hero = page.locator('.cinematic-hero');
+  const photo = hero.locator('img');
+  const horizontalDepth = () => hero.evaluate((section) => section.style.getPropertyValue('--depth-x'));
+  const bounds = (await hero.boundingBox())!;
+  const x = bounds.x + bounds.width * .78;
+  const y = bounds.y + bounds.height * .32;
+
+  if (isMobile) {
+    await hero.dispatchEvent('pointermove', { pointerType: 'touch', clientX: x, clientY: y });
+    await expect(photo).toHaveCSS('transform', 'none');
+    expect(await horizontalDepth()).toBe('');
+    return;
+  }
+
+  await expect.poll(async () => {
+    await page.mouse.move(x - 1, y);
+    await page.mouse.move(x, y);
+    return Number(await horizontalDepth());
+  }).toBeGreaterThan(.4);
+  await expect(photo).not.toHaveCSS('transform', 'none');
+  await page.mouse.move(x, 1);
+  await expect.poll(horizontalDepth).toBe('');
+
+  await page.mouse.move(x, y);
+  await expect.poll(async () => Number(await horizontalDepth())).toBeGreaterThan(.4);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(horizontalDepth).toBe('');
+  await page.mouse.move(x + 10, y);
+  await expect(photo).toHaveCSS('transform', 'none');
+  expect(await horizontalDepth()).toBe('');
 });

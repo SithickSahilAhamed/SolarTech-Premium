@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LucideAngularModule } from 'lucide-angular';
@@ -12,12 +12,17 @@ import { SiteState } from './site-state';
 })
 export class EnquiryComponent {
   readonly site = inject(SiteState);
+  readonly ready = signal(false);
   private readonly params = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
   readonly status = signal<'idle' | 'sending' | 'ok' | 'invalid' | 'limit' | 'error'>('idle');
   readonly options = computed(() => this.site.catalog('service', services));
   readonly product = computed(() => this.site.catalog('product', products).find((item) => item.slug === this.params().get('product')));
   readonly selection = computed(() => this.params().get('service') || (this.product() ? 'other' : ''));
   private id?: string;
+
+  constructor() {
+    afterNextRender(() => this.ready.set(true));
+  }
 
   async submit(event: SubmitEvent) {
     event.preventDefault();
@@ -31,7 +36,7 @@ export class EnquiryComponent {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...data, consent: data['consent'] === 'yes', id: this.id, product: this.product()?.slug || '' }),
       });
-      if (result.ok && result.headers.get('content-type')?.includes('application/json')) {
+      if (result.ok && result.headers.get('content-type')?.includes('application/json') && (await result.json()).received === true) {
         this.status.set('ok'); this.id = undefined; form.reset();
       } else {
         this.status.set(result.status === 429 ? 'limit' : result.status === 400 ? 'invalid' : 'error');

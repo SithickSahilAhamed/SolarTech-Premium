@@ -5,7 +5,7 @@ import { business, products, projectCategories, services, statuses, type Photo }
 import { defaultAssumptions } from './solar';
 
 type Kind = 'product' | 'service' | 'project';
-type Entry = { id: string; status: string; name: string; phone: string; email: string; city: string; service: string; product: string; bill: number | null; message: string; created_at: string };
+type Entry = { id: string; status: string; name: string; phone: string; email: string; city: string; property?: string; service: string; product: string; bill: number | null; message: string; created_at: string };
 type Row = { kind: Kind | 'settings'; slug: string; data: Record<string, unknown>; published: boolean };
 const localFields = ['title', 'description', 'benefit', 'specifications', 'place', 'requirement', 'solution', 'photoDescription'] as const;
 const slugPattern = /^[a-z0-9][a-z0-9-]{0,79}$/;
@@ -28,7 +28,7 @@ export class AdminComponent {
   readonly filtered = computed(() => {
     const q = this.query().toLowerCase().trim();
     return this.entries().filter((entry) => (!this.filter() || this.filter() === entry.status) &&
-      (!q || [entry.name, entry.phone, entry.email, entry.city, entry.service, entry.product].some((value) => value.toLowerCase().includes(q))));
+      (!q || [entry.name, entry.phone, entry.email, entry.city, entry.property || '', entry.service, entry.product].some((value) => value.toLowerCase().includes(q))));
   });
   readonly count = computed(() => this.days().reduce((sum, day) => sum + Number(day.views), 0));
   readonly rowKind = signal<Kind>('service');
@@ -57,7 +57,7 @@ export class AdminComponent {
   readonly businessInputs = ['phone', 'address', 'addressTa', 'hours', 'hoursTa', 'whatsapp'] as const;
   readonly assumptionInputs = Object.keys(defaultAssumptions) as (keyof typeof defaultAssumptions)[];
   readonly businessValues = computed(() => ({ ...business, ...this.setting('business') }));
-  readonly calculatorValues = computed(() => ({ ...defaultAssumptions, ...this.setting('calculator') }));
+  readonly calculatorValues = computed(() => ({ ...defaultAssumptions, costPerKw: 0, ...this.setting('calculator') }));
   readonly photos = computed(() => (this.record().data['photos'] || []) as Photo[]);
   private client?: SupabaseClient;
 
@@ -116,7 +116,7 @@ export class AdminComponent {
     });
   }
   exportCsv() {
-    const columns: (keyof Entry)[] = ['created_at','name','phone','email','city','service','product','bill','message','status'];
+    const columns: (keyof Entry)[] = ['created_at','name','phone','email','city','property','service','product','bill','message','status'];
     const csv = (value: unknown) => {
       const text = String(value ?? '');
       const safe = /^[\s]*[=+\-@]|^[\t\r\n]/.test(text) ? "'" + text : text;
@@ -194,7 +194,7 @@ export class AdminComponent {
       if (slug === 'calculator') {
         for (const key of this.assumptionInputs) {
           const number = Number(values.get(key));
-          if (!Number.isFinite(number) || number <= 0) throw new Error('Use positive calculator assumptions.');
+          if (!Number.isFinite(number) || number < 0 || (key !== 'costPerKw' && number === 0)) throw new Error('Use positive calculator assumptions, or zero to omit pricing.');
           data[key] = number;
         }
       } else {

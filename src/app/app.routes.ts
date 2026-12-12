@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
 import { l, services } from './business';
-import { PageComponent } from './page';
 import { HomeComponent } from './home';
 
+const loadPage = () => import('./page').then((module) => module.PageComponent);
+
 export const publicPages = [
+  { path: 'blog', title: l('Solar Guides', 'சூரிய மின் வழிகாட்டிகள்'), description: l('Practical advice for planning rooftop solar, water heating and backup power.', 'மேற்கூரை சூரிய மின்சாரம், நீர் சூடாக்கம் மற்றும் மின்காப்பைத் திட்டமிட ஆலோசனைகள்.') },
   { path: 'about', title: l('About Us', 'எங்களைப் பற்றி'), description: l('Meet Hi Tech Solar Energy Solution in Vaniyambadi, Tamil Nadu.', 'வாணியம்பாடியில் உள்ள ஹைடெக் சோலார் எனர்ஜி சொல்யூஷனைப் பற்றி அறியுங்கள்.') },
   { path: 'services', title: l('Solar & Electrical Services in Vaniyambadi', 'வாணியம்பாடியில் சூரிய மின் மற்றும் மின் சேவைகள்'), description: l('Explore rooftop, energy backup and solar water heating solutions.', 'மேற்கூரை சூரிய மின்சாரம், மின்காப்பு மற்றும் சூரிய நீர் சூடாக்கத் தீர்வுகளைப் பாருங்கள்.') },
   { path: 'products', title: l('Solar Products', 'சூரிய மின் பொருட்கள்'), description: l('Browse solar equipment categories and enquire about suitable models.', 'சூரிய மின் சாதன வகைகளைப் பார்த்து பொருத்தமான மாதிரிகளை விசாரியுங்கள்.') },
@@ -17,13 +19,13 @@ export const publicPages = [
 ];
 export const routes: Routes = [
   { path: '', component: HomeComponent, title: 'Hi Tech Solar Energy Solution | Vaniyambadi' },
-  ...publicPages.map((page) => ({ path: page.path, component: PageComponent, data: { ...page, page: page.path } })),
+  ...publicPages.map((page) => ({ path: page.path, loadComponent: loadPage, data: { ...page, page: page.path } })),
   ...services.map((item) => ({
-    path: 'services/' + item.slug, component: PageComponent,
+    path: 'services/' + item.slug, loadComponent: loadPage,
     data: { page: 'service', slug: item.slug, title: item.title, description: item.description },
   })),
-  { path: 'services/:slug', component: PageComponent, data: { page: 'service', index: false } },
-  { path: 'projects/:slug', component: PageComponent, data: { page: 'project', index: false } },
+  { path: 'services/:slug', loadComponent: loadPage, data: { page: 'service', index: false } },
+  { path: 'projects/:slug', loadComponent: loadPage, data: { page: 'project', index: false } },
   { path: 'admin', loadComponent: () => import('./admin').then((admin) => admin.AdminComponent), data: { index: false } },
-  { path: '**', component: PageComponent, data: { page: 'missing', title: l('Page not found', 'பக்கம் கிடைக்கவில்லை'), index: false } },
+  { path: '**', loadComponent: loadPage, data: { page: 'missing', title: l('Page not found', 'பக்கம் கிடைக்கவில்லை'), index: false } },
 ];

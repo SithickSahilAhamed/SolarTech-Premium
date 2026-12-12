@@ -15,7 +15,7 @@ const sample = (updates = {}) => ({ id: randomUUID(), name: 'Test Customer', cit
 test('solar calculation uses kWh first, caps savings and respects both limits', () => {
   const base = { bill: 2400, units: 0, tariff: 8, property: 'Residential', roof: 0, budget: 0 };
   const expected = calculateSolar(base, defaultAssumptions);
-  assert.deepEqual(expected, { capacity: 2.5, month: 300, annual: 3600, savings: 2400, annualSavings: 28800, cost: 162500,
+  assert.deepEqual(expected, { capacity: 2.5, month: 300, annual: 3600, savings: 2400, annualSavings: 28800, displaced: 3600, cost: 162500,
     payback: 162500 / 28800, constrained: false });
   const limited = calculateSolar({ ...base, units: 1200, roof: 400, budget: 130000 }, defaultAssumptions);
   assert.equal(limited.capacity, 2);
@@ -131,7 +131,8 @@ test('PostgreSQL migration enforces permissions, consent, durable limiting and q
       create table storage.objects (bucket_id text); alter table storage.objects enable row level security;
     `);
     await db.exec(await readFile('supabase/migrations/001_site.sql','utf8'));
-    const sent = sample();
+    await db.exec(await readFile('supabase/migrations/002_enquiry_property.sql','utf8'));
+    const sent = sample({ property: 'residential' });
     const owner = randomUUID();
     await db.query('insert into auth.users values ($1)', [owner]);
     await db.query('insert into public.site_admins values ($1)', [owner]);
@@ -153,7 +154,8 @@ test('PostgreSQL migration enforces permissions, consent, durable limiting and q
     assert.equal((await db.query('select * from public.enquiries')).rows.length, 0);
     await db.query("select set_config('request.jwt.claim.sub',$1,false)", [owner]);
     assert.equal((await db.query('select * from public.enquiries')).rows.length, 5);
-    await db.query("update public.enquiries set status='Contacted' where id=$1",[sent.id]);
+    assert.equal((await db.query('select property from public.enquiries where id=$1', [sent.id])).rows[0].property, 'residential');
+    await db.query("update public.enquiries set status='Installation In Progress' where id=$1",[sent.id]);
     await assert.rejects(db.query("update public.enquiries set name='Changed'"), /permission denied/);
     assert.equal(Number((await db.query('select views from public.daily_visits')).rows[0].views), 1);
   } finally { await db.close(); }

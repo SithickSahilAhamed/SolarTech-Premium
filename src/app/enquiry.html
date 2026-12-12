@@ -1,4 +1,4 @@
-<form class="panel form-panel" (submit)="submit($event)">
+<form class="panel form-panel" method="post" (submit)="submit($event)">
   <h2>{{ site.tr('Request a quote','விலைப்புள்ளி கேளுங்கள்') }}</h2>
   <p>{{ site.tr('Tell us a little about what you need.','உங்களுக்கு என்ன தேவை என்பதைச் சுருக்கமாகச் சொல்லுங்கள்.') }}</p>
   @if (product(); as item) { <p class="availability">{{ site.tr('Product enquiry','பொருள் விசாரணை') }} · {{ site.label(item.title) }}</p> }
@@ -7,6 +7,12 @@
     <label>{{ site.tr('Mobile number','கைபேசி எண்') }}<input type="tel" name="phone" autocomplete="tel" required inputmode="tel" maxlength="20" minlength="10"></label>
     <label>{{ site.tr('Email (optional)','மின்னஞ்சல் (விருப்பம்)') }}<input type="email" name="email" autocomplete="email" maxlength="254"></label>
     <label>{{ site.tr('City or village','நகரம் அல்லது கிராமம்') }}<input name="city" autocomplete="address-level2" required minlength="2" maxlength="120"></label>
+    <label>{{ site.tr('Property type','கட்டிட வகை') }}<select name="property">
+      <option value="">{{ site.tr('Select a property type','கட்டிட வகையைத் தேர்ந்தெடுங்கள்') }}</option>
+      <option value="residential">{{ site.tr('Residential','குடியிருப்பு') }}</option>
+      <option value="commercial">{{ site.tr('Commercial','வணிகம்') }}</option>
+      <option value="other">{{ site.tr('Other','மற்றவை') }}</option>
+    </select></label>
     <label>{{ site.tr('Required service','தேவையான சேவை') }}<select name="service" required>
       <option value="" [selected]="!selection()">{{ site.tr('Select a service','சேவையைத் தேர்ந்தெடுங்கள்') }}</option>
       @for (option of options(); track option.slug) { <option [value]="option.slug" [selected]="selection() === option.slug">{{ site.label(option.title) }}</option> }
@@ -17,7 +23,7 @@
   </div>
   <div class="form-trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
   <label class="check-label"><input type="checkbox" name="consent" value="yes" required><span>{{ site.tr('I agree to be contacted about this enquiry.','இந்த விசாரணை குறித்து என்னைத் தொடர்பு கொள்ள ஒப்புக்கொள்கிறேன்.') }} <a routerLink="/privacy">{{ site.tr('Privacy policy','தனியுரிமைக் கொள்கை') }}</a></span></label>
-  <button class="button button-yellow" type="submit" [disabled]="status() === 'sending'">{{ status() === 'sending' ? site.tr('Sending…','அனுப்புகிறது…') : site.tr('Send Enquiry','விசாரணையை அனுப்புங்கள்') }} <lucide-icon name="arrow-up-right" size="18" /></button>
+  <button class="button button-yellow" type="submit" [disabled]="!ready() || status() === 'sending'">{{ status() === 'sending' ? site.tr('Sending…','அனுப்புகிறது…') : site.tr('Request My Solar Quote','எனது சூரிய மின் விலைப்புள்ளியைக் கேளுங்கள்') }} <lucide-icon name="arrow-up-right" size="18" /></button>
   @switch (status()) {
     @case ('ok') { <p class="form-message success" role="status">{{ site.tr('Your enquiry was received. The shop can contact you using the details you supplied.','உங்கள் விசாரணை பெறப்பட்டது. நீங்கள் அளித்த விவரங்களைப் பயன்படுத்தி கடை உங்களைத் தொடர்பு கொள்ளலாம்.') }}</p> }
     @case ('invalid') { <p class="form-message error" role="alert">{{ site.tr('Check your phone number and required fields, then try again.','கைபேசி எண் மற்றும் தேவையான புலங்களைச் சரிபார்த்து மீண்டும் முயற்சியுங்கள்.') }}</p> }

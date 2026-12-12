@@ -1,0 +1,38 @@
+<section class="section solutions" aria-labelledby="featured-title">
+  <div class="container">
+    <div class="section-heading editorial-heading">
+      <div>
+        <p class="eyebrow">{{ site.tr('SOLAR SOLUTIONS', 'சூரிய மின் தீர்வுகள்') }}</p>
+        <h2 id="featured-title">{{ site.tr('Featured Solar Services', 'சிறப்பு சூரிய மின் சேவைகள்') }}</h2>
+      </div>
+      <p>{{ site.tr('From rooftop generation to hot water and backup power, find an option that fits the way you use energy.', 'மேற்கூரை மின் உற்பத்தி, சூடான நீர், மின்காப்பு ஆகியவற்றில் உங்கள் பயன்பாட்டுக்கு ஏற்றதைத் தேர்வு செய்யுங்கள்.') }}</p>
+    </div>
+    <div class="service-showcase">
+      <div class="service-options" role="group" [attr.aria-label]="site.tr('Choose a solar service','சூரிய மின் சேவையைத் தேர்ந்தெடுங்கள்')">
+        @for (item of featured(); track item.slug) {
+          <button type="button" (click)="active.set(item.slug)" [attr.aria-pressed]="selected()?.slug === item.slug">
+            {{ site.label(item.title) }} <lucide-icon name="arrow-up-right" size="16" />
+          </button>
+        }
+      </div>
+      @if (selected(); as item) {
+        @for (service of [item]; track service.slug) {
+          <figure class="service-photo" solarDepth>
+            @if (service.image; as photo) {
+              <img [src]="photo" [alt]="site.label(service.title)" loading="lazy" width="640" height="520">
+            }
+          </figure>
+          <div class="service-detail" aria-live="polite">
+            <lucide-icon [name]="service.icon" size="28" />
+            <h3>{{ site.label(service.title) }}</h3>
+            <p>{{ site.label(service.description) }}</p>
+            <p class="service-benefit"><lucide-icon name="check" size="17" /> {{ site.label(service.benefit) }}</p>
+            <a [routerLink]="['/services', service.slug]" class="text-link">{{ site.tr('Explore this service', 'இந்தச் சேவையைப் பாருங்கள்') }} <lucide-icon name="arrow-up-right" size="16" /></a>
+            <a class="text-link" routerLink="/contact" fragment="enquiry" [queryParams]="{service: service.slug}">{{ site.tr('Enquire about this service', 'இந்தச் சேவையைப் பற்றி விசாரியுங்கள்') }} <lucide-icon name="arrow-up-right" size="16" /></a>
+          </div>
+        }
+      }
+    </div>
+    <a class="button button-outline all-services" routerLink="/services">{{ site.tr('All services', 'அனைத்துச் சேவைகளும்') }} <lucide-icon name="arrow-up-right" size="17" /></a>
+  </div>
+</section>

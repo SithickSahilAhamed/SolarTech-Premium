@@ -5,13 +5,15 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LucideAngularModule } from 'lucide-angular';
 import { CalculatorComponent } from './calculator';
-import { EnquiryComponent } from './enquiry';
+import { ContactSectionComponent } from './contact-section';
+import { DepthMotionDirective } from './depth-motion';
+import { FeaturedServicesComponent } from './featured-services';
 import { GalleryComponent } from './gallery';
-import { directions, l, listing, products, projectCategories, services, subsidyGuide, subsidyPortal } from './business';
+import { l, listing, products, projectCategories, services, subsidyGuide, subsidyPortal } from './business';
 import { SiteState } from './site-state';
 
 @Component({
-  imports: [RouterLink, DatePipe, NgTemplateOutlet, CalculatorComponent, EnquiryComponent, GalleryComponent, LucideAngularModule],
+  imports: [RouterLink, DatePipe, NgTemplateOutlet, CalculatorComponent, ContactSectionComponent, FeaturedServicesComponent, GalleryComponent, LucideAngularModule, DepthMotionDirective],
   templateUrl: './page.html',
 })
 export class PageComponent {
@@ -23,7 +25,11 @@ export class PageComponent {
   readonly filter = signal('all');
   readonly search = signal('');
   readonly started = signal(false);
-  readonly directions = directions;
+  readonly mediaFilter = signal('all');
+  readonly reviewIndex = signal(0);
+  readonly reviewItems = computed(() => this.site.places()?.reviews || []);
+  readonly currentReview = computed(() => this.reviewItems()[this.reviewIndex()] || this.reviewItems()[0]);
+  readonly mediaPhotos = computed(() => this.site.assets.installationPhotos.filter((item) => this.mediaFilter() === 'all' || this.mediaFilter() === item.category));
   readonly listing = listing;
   readonly portal = subsidyPortal;
   readonly guide = subsidyGuide;
@@ -64,6 +70,8 @@ export class PageComponent {
       const type = this.type();
       this.filter.set('all');
       this.search.set('');
+      this.mediaFilter.set('all');
+      this.reviewIndex.set(0);
       if (this.started() && (type === 'reviews' || type === 'about')) void this.site.loadPlaces(this.site.language());
     });
   }

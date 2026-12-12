@@ -11,7 +11,7 @@ npm ci
 npm start
 ```
 
-Open http://localhost:4200. This front-end preview uses the dated Google rating and public Google Maps links. Use a connected Netlify preview for an end-to-end check of the live integrations.
+Open http://localhost:4200. The local site uses the supplied media, the dated Google rating and public Maps links. To preview the production build with its API routes, run `npm run build` followed by `node tests/preview.mjs` and open http://127.0.0.1:4173. Set `SOLAR_PREVIEW_PORT` to choose a different port. Enquiries require Supabase credentials. The preview shows an error and the shop phone number when submission is unavailable.
 
 ```sh
 npm run build
@@ -24,7 +24,7 @@ The production build writes deployable files to `dist/hitech-solar/browser`. The
 
 ## Connect Supabase
 
-1. Create a Supabase project. In the SQL Editor, run [the database migration](supabase/migrations/001_site.sql) once, or apply it with your regular migration workflow.
+1. Create a Supabase project. Apply the [base schema](supabase/migrations/001_site.sql) and [enquiry property migration](supabase/migrations/002_enquiry_property.sql) in order. An existing installation with the base schema only needs the second migration.
 2. Disable open user sign-ups in Supabase Auth. Create and confirm the owner's user in the Auth dashboard, then insert that user's UUID in `public.site_admins`.
    ```sql
    insert into public.site_admins (user_id) values ('00000000-0000-0000-0000-000000000000');
@@ -48,7 +48,7 @@ The business listing and the Place ID `ChIJF4NCkoiprTsRXKxux2Csuew` were checked
 
 ## Deploy on Netlify
 
-1. Push this workspace to a GitHub repository and import it into Netlify. The repository contains `netlify.toml`. The build command is `npm run build`, the publish directory is `dist/hitech-solar/browser`, and functions live at `netlify/functions`.
+1. Complete the media permission checks in the launch checklist. Push the approved version to a GitHub repository and import it into Netlify. The repository contains `netlify.toml`. The build command is `npm run build`, the publish directory is `dist/hitech-solar/browser`, and functions live at `netlify/functions`.
 2. Copy the names in [.env.example](.env.example) into the site's environment variable settings. Give `SITE_URL` the Builds scope. Give the backend credentials and notification settings the Functions scope. Use the Supabase publishable key for `SUPABASE_PUBLISHABLE_KEY` and a service-role credential for `SUPABASE_SERVICE_ROLE_KEY`. Generate a random `ENQUIRY_RATE_SECRET`.
 3. Deploy a preview, then complete the checks in [launch checklist](LAUNCH-CHECKLIST.md). Leave `SITE_URL` blank on an owner-review preview. Preview contexts omit indexable canonical URLs and block crawlers.
 4. In Domain Management, add the verified custom domain as the primary domain. Follow the DNS records Netlify supplies, finish HTTPS verification, then set the production `SITE_URL` to the final HTTPS origin and rebuild.

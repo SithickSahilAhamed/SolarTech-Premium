@@ -20,7 +20,7 @@ export const directions = 'https://www.google.com/maps/dir/?api=1&destination=12
 export const subsidyPortal = 'https://pmsuryaghar.gov.in/';
 export const subsidyGuide = 'https://mnre.gov.in/static/uploads/2025/07/5307df6a2e5fa7bdf8a5efa80a5ab29c.pdf';
 export const defaultMessage = 'Hello HI TECH SOLAR ENERGY SOLUTION, I am interested in your solar energy services. Please share more details regarding installation, pricing and consultation.';
-export const statuses = ['New', 'Contacted', 'Site Visit Scheduled', 'Quotation Sent', 'Confirmed', 'Completed', 'Closed'] as const;
+export const statuses = ['New', 'Contacted', 'Site Visit Scheduled', 'Quotation Sent', 'Confirmed', 'Installation In Progress', 'Completed', 'Closed'] as const;
 
 export interface Topic {
   slug: string;
@@ -71,8 +71,7 @@ export const projectCategories = {
 };
 
 export const phases = [
-  l('Customer Enquiry', 'வாடிக்கையாளர் விசாரணை'), l('Requirement Analysis', 'தேவை ஆய்வு'),
-  l('Site Inspection', 'தள ஆய்வு'), l('Design & Quotation', 'வடிவமைப்பு, விலைப்புள்ளி'),
+  l('Consultation', 'ஆலோசனை'), l('Site Assessment', 'தள ஆய்வு'), l('Design & Quotation', 'வடிவமைப்பு, விலைப்புள்ளி'),
   l('Installation', 'நிறுவல்'), l('Testing & Commissioning', 'சோதனை, இயக்கத் தொடக்கம்'),
   l('After-Sales Support', 'விற்பனைக்குப் பிந்தைய ஆதரவு'),
 ];

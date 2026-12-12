@@ -1,9 +1,13 @@
-<section class="section">
+<section class="calculator-shell">
   <div class="container calc-grid">
-    <form class="panel form-panel" (submit)="calculate($event)">
+    <form class="panel form-panel" method="post" (submit)="calculate($event)" (input)="calculate($event)" (reset)="reset()">
       <h2>{{ site.tr('Your electricity details','உங்கள் மின் விவரங்கள்') }}</h2>
       <div class="field-grid">
-        <label>{{ site.tr('Monthly bill (₹)','மாத மின் கட்டணம் (₹)') }}<input name="bill" type="number" min="0" max="100000000" step="any" placeholder="2500"></label>
+        <label class="span-full bill-slider">{{ site.tr('Adjust monthly bill','மாதக் கட்டணத்தை மாற்றுங்கள்') }}
+          <input type="range" min="0" max="25000" step="100" [value]="estimateInput()?.bill || 0"
+            (input)="bill.value = $any($event.target).value" [attr.aria-valuetext]="'₹' + (estimateInput()?.bill || 0)">
+        </label>
+        <label>{{ site.tr('Monthly bill (₹)','மாத மின் கட்டணம் (₹)') }}<input #bill name="bill" [defaultValue]="example() ? example().toString() : ''" type="number" min="0" max="100000000" step="any" placeholder="2500"></label>
         <label>{{ site.tr('Monthly consumption (kWh)','மாத மின் பயன்பாடு (kWh)') }}<input name="units" type="number" min="0" max="10000000" step="any" [placeholder]="site.tr('If known','தெரிந்தால்')"></label>
         <label>{{ site.tr('Effective tariff (₹ / kWh)','மின் கட்டண விகிதம் (₹ / kWh)') }}<input name="tariff" type="number" min=".1" max="100" step="any" [placeholder]="site.assumptions().tariff.toString()"></label>
         <label>{{ site.tr('Property type','கட்டிட வகை') }}<select name="property"><option value="Residential">{{ site.tr('Residential','குடியிருப்பு') }}</option><option value="Commercial">{{ site.tr('Commercial','வணிகம்') }}</option><option value="Other">{{ site.tr('Other','மற்றவை') }}</option></select></label>
@@ -11,11 +15,12 @@
         <label>{{ site.tr('Installation budget (₹)','நிறுவல் வரவு செலவு (₹)') }}<input name="budget" type="number" min="0" max="100000000" step="any" [placeholder]="site.tr('Optional','விருப்பத்தேர்வு')"></label>
       </div>
       @if (invalid()) { <p class="form-message error" role="alert">{{ site.tr('Enter a monthly bill or electricity consumption above zero.','பூஜ்ஜியத்துக்கு மேற்பட்ட மாத மின் கட்டணம் அல்லது பயன்பாட்டை உள்ளிடுங்கள்.') }}</p> }
-      <button class="button button-yellow" type="submit"><lucide-icon name="calculator" size="18" /> {{ site.tr('Calculate Savings','சேமிப்பைக் கணக்கிடுங்கள்') }}</button>
+      <div class="actions"><button class="button button-yellow" type="submit" [disabled]="!ready()"><lucide-icon name="calculator" size="18" /> {{ site.tr('Calculate Savings','சேமிப்பைக் கணக்கிடுங்கள்') }}</button>
+        <button class="button button-ghost" type="reset">{{ site.tr('Reset','மீட்டமை') }}</button></div>
       <details class="faq assumptions">
         <summary>{{ site.tr('Calculation assumptions','கணக்கீட்டு அனுமானங்கள்') }}</summary>
-        <p>{{ site.tr('Monthly output per kW','ஒரு kW-க்கான மாத உற்பத்தி') }} {{ site.assumptions().yieldMonthly }} kWh · {{ site.tr('Roof space per kW','ஒரு kW-க்கான கூரை இடம்') }} {{ site.assumptions().areaPerKw }} sq ft · {{ site.tr('Indicative cost per kW','ஒரு kW-க்கான மதிப்பீட்டுச் செலவு') }} ₹{{ site.assumptions().costPerKw | number }} · {{ site.tr('Default tariff','இயல்புநிலை மின் கட்டண விகிதம்') }} ₹{{ site.assumptions().tariff }}/kWh.</p>
-        <p>{{ site.tr('Your measured consumption takes priority over the bill. Savings assume you can use the estimated generation up to your monthly consumption. Cost excludes subsidies.','அளந்த பயன்பாட்டுக்கு மின் கட்டணத்தை விட முன்னுரிமை உண்டு. மாதப் பயன்பாட்டு அளவு வரை உற்பத்தியைப் பயன்படுத்தலாம் எனச் சேமிப்பு கணக்கிடப்படுகிறது. செலவில் மானியங்கள் சேர்க்கப்படவில்லை.') }}</p>
+        <p>{{ site.tr('Monthly output per kW','ஒரு kW-க்கான மாத உற்பத்தி') }} {{ site.assumptions().yieldMonthly }} kWh · {{ site.tr('Roof space per kW','ஒரு kW-க்கான கூரை இடம்') }} {{ site.assumptions().areaPerKw }} sq ft · @if (site.assumptions().costPerKw > 0) { {{ site.tr('Indicative cost per kW','ஒரு kW-க்கான மதிப்பீட்டுச் செலவு') }} ₹{{ site.assumptions().costPerKw | number }} · } {{ site.tr('Default tariff','இயல்புநிலை மின் கட்டண விகிதம்') }} ₹{{ site.assumptions().tariff }}/kWh.</p>
+        <p>{{ site.tr('Your measured consumption takes priority over the bill. Savings assume you can use the estimated generation up to your monthly consumption. Any configured cost excludes subsidies.','அளந்த பயன்பாட்டுக்கு மின் கட்டணத்தை விட முன்னுரிமை உண்டு. மாதப் பயன்பாட்டு அளவு வரை உற்பத்தியைப் பயன்படுத்தலாம் எனச் சேமிப்பு கணக்கிடப்படுகிறது. செலவில் மானியங்கள் சேர்க்கப்படவில்லை.') }}</p>
       </details>
     </form>
     <section class="feature feature-dark calc-result" aria-live="polite">
@@ -23,6 +28,7 @@
       <h2>{{ site.tr('Your solar estimate','உங்கள் சூரிய மின் மதிப்பீடு') }}</h2>
       @if (result(); as values) {
         @if (values.capacity > 0) {
+          @if (input() === undefined && example()) { <p class="calc-example">{{ site.tr('Example based on a ₹2,500 monthly bill','₹2,500 மாதக் கட்டணத்தை அடிப்படையாகக் கொண்ட உதாரணம்') }}</p> }
           <p class="calc-capacity">{{ values.capacity | number:'1.0-1' }} <span>kW</span></p>
           <p>{{ site.tr('Recommended system capacity','பரிந்துரைக்கப்படும் அமைப்புத் திறன்') }}</p>
           <dl class="result-list">
@@ -30,12 +36,17 @@
             <div><dt>{{ site.tr('Annual electricity generation','ஆண்டு மின் உற்பத்தி') }}</dt><dd>{{ values.annual | number }} kWh</dd></div>
             <div><dt>{{ site.tr('Potential monthly savings','சாத்தியமான மாதச் சேமிப்பு') }}</dt><dd>₹{{ values.savings | number }}</dd></div>
             <div><dt>{{ site.tr('Potential annual savings','சாத்தியமான ஆண்டுச் சேமிப்பு') }}</dt><dd>₹{{ values.annualSavings | number }}</dd></div>
+            @if (values.cost > 0) {
             <div><dt>{{ site.tr('Approximate installation cost','தோராய நிறுவல் செலவு') }}</dt><dd>₹{{ values.cost | number }}</dd></div>
             <div><dt>{{ site.tr('Estimated payback','முதலீட்டைத் திரும்பப் பெறும் காலம்') }}</dt><dd>{{ values.payback | number:'1.0-1' }} {{ site.tr('years','ஆண்டுகள்') }}</dd></div>
+            }
+            <div><dt>{{ site.tr('Potential grid electricity displaced','மாற்றீடு செய்யக்கூடிய மின் வாரிய மின்சாரம்') }}</dt><dd>{{ values.displaced | number }} kWh/{{ site.tr('year','ஆண்டு') }}</dd></div>
           </dl>
           @if (values.constrained) { <p>{{ site.tr('Your roof space or budget limits the estimated capacity.','கூரை இடம் அல்லது வரவுசெலவு மதிப்பிட்ட திறனைக் கட்டுப்படுத்துகிறது.') }}</p> }
-          @if (chat(); as link) { <a class="button button-yellow" [href]="link" target="_blank" rel="noopener">{{ site.tr('Send estimate on WhatsApp','மதிப்பீட்டை WhatsApp-ல் அனுப்புங்கள்') }}</a> }
-          @else { <a class="button button-yellow" routerLink="/contact" fragment="enquiry">{{ site.tr('Discuss this estimate','இந்த மதிப்பீட்டைப் பற்றி பேசுங்கள்') }} <lucide-icon name="arrow-up-right" size="17" /></a> }
+          <div class="actions">
+            <a class="button button-yellow" routerLink="/contact" fragment="enquiry">{{ site.tr('Discuss this estimate','இந்த மதிப்பீட்டைப் பற்றி பேசுங்கள்') }} <lucide-icon name="arrow-up-right" size="17" /></a>
+            @if (chat(); as link) { <a class="button button-ghost" [href]="link" target="_blank" rel="noopener">{{ site.tr('Send estimate on WhatsApp','மதிப்பீட்டை WhatsApp-ல் அனுப்புங்கள்') }}</a> }
+          </div>
         } @else {
           <p>{{ site.tr('The space or budget supplied is below the smallest size this calculator can estimate.','நீங்கள் கொடுத்த இடம் அல்லது வரவுசெலவு இந்தக் கணிப்பான் மதிப்பிடும் குறைந்தபட்ச அளவுக்குக் கீழே உள்ளது.') }}</p>
         }

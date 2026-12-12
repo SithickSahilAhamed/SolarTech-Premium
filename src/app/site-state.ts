@@ -2,7 +2,7 @@ import { DOCUMENT, Injectable, afterNextRender, computed, inject, signal } from 
 import { DomSanitizer } from '@angular/platform-browser';
 import { business, defaultMessage, type Localized, type Photo, type Places, type Project, type Topic } from './business';
 import { googleSnapshot, officialMapEmbed, readReviewsOnGoogle, storefrontOnMaps, suppliedPhotos, writeReviewOnGoogle } from './map-sources';
-import { approvedAssets } from './approved-assets';
+import { approvedAssets, suppliedMedia } from './approved-assets';
 import { defaultAssumptions, type Assumptions } from './solar';
 
 export interface ContentRow {
@@ -25,7 +25,7 @@ export class SiteState {
     ...this.setting<Partial<typeof business>>('business'),
     name: business.name,
   }));
-  readonly assumptions = computed(() => ({ ...defaultAssumptions, ...this.setting<Partial<Assumptions>>('calculator') }));
+  readonly assumptions = computed(() => ({ ...defaultAssumptions, costPerKw: 0, ...this.setting<Partial<Assumptions>>('calculator') }));
   readonly projects = computed(() => {
     const projects = new Map(this.assets.projects.map((project) => [project.slug, project]));
     for (const row of this.rows().filter((item) => item.kind === 'project')) {
@@ -69,7 +69,8 @@ export class SiteState {
   }
 
   catalog(kind: 'service' | 'product', fallback: Topic[]) {
-    const items = new Map(fallback.map((item) => [item.slug, item]));
+    const photos = kind === 'service' ? suppliedMedia.services : suppliedMedia.products;
+    const items = new Map<string, Topic>(fallback.map((item) => [item.slug, { ...item, image: item.image || photos[item.slug] }]));
     for (const row of this.rows().filter((item) => item.kind === kind)) {
       const original = items.get(row.slug);
       items.set(row.slug, { ...original, ...(row.data as Topic), slug: row.slug });

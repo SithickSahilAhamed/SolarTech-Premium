@@ -7,14 +7,16 @@ import enquiry from '../netlify/functions/enquiries.mjs';
 import places from '../netlify/functions/places.mjs';
 import visit from '../netlify/functions/visit.mjs';
 
+const port = Number(process.env.SOLAR_PREVIEW_PORT || 4173);
+const origin = 'http://127.0.0.1:' + port;
 const root = resolve('dist/hitech-solar/browser');
 const handlers = { '/api/config': config, '/api/content': content, '/api/enquiries': enquiry, '/api/places': places, '/api/visit': visit };
-const mime = { html: 'text/html', js: 'application/javascript', css: 'text/css', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2', txt: 'text/plain', xml: 'application/xml' };
+const mime = { html: 'text/html', js: 'application/javascript', css: 'text/css', webp: 'image/webp', mp4: 'video/mp4', svg: 'image/svg+xml', woff2: 'font/woff2', txt: 'text/plain', xml: 'application/xml' };
 const settings = await readFile('netlify.toml', 'utf8');
 const policy = settings.match(/Content-Security-Policy = "([^"]+)"/)[1].replace('; upgrade-insecure-requests', '');
 
 createServer(async (request, response) => {
-  const url = new URL(request.url || '/', 'http://127.0.0.1:4173');
+  const url = new URL(request.url || '/', origin);
   const handler = handlers[url.pathname];
   if (handler) {
     const body = [];
@@ -35,4 +37,4 @@ createServer(async (request, response) => {
   try {
     response.writeHead(code, { 'Content-Type': mime[fileType] || 'application/octet-stream', 'Content-Security-Policy': policy }).end(await readFile(path));
   } catch { if (!response.headersSent) response.writeHead(404); response.end(); }
-}).listen(4173, '127.0.0.1', () => console.log('Preview running at http://127.0.0.1:4173'));
+}).listen(port, '127.0.0.1', () => console.log('Preview running at ' + origin));

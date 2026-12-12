@@ -1,4 +1,4 @@
-import { DOCUMENT, PLATFORM_ID, Component, effect, inject, signal } from '@angular/core';
+import { DOCUMENT, PLATFORM_ID, Component, computed, effect, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -11,10 +11,12 @@ import { canonicalOrigin } from './site-origin';
   selector: 'app-root',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, LucideAngularModule],
   templateUrl: './app.html',
+  host: { '(window:scroll)': 'updateScroll()' },
 })
 export class App {
   readonly site = inject(SiteState);
   readonly menu = signal(false);
+  readonly scrolled = signal(false);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly document = inject(DOCUMENT);
@@ -23,15 +25,15 @@ export class App {
   private readonly meta = inject(Meta);
   private readonly navigation = signal(0);
   readonly listing = listing;
+  readonly isHome = computed(() => { this.navigation(); return this.router.url.split(/[?#]/, 1)[0] === '/'; });
   readonly links = [
     { path: '/', label: l('Home', 'முகப்பு') },
-    { path: '/about', label: l('About Us', 'எங்களைப் பற்றி') },
+    { path: '/about', label: l('About', 'எங்களைப் பற்றி') },
     { path: '/services', label: l('Services', 'சேவைகள்') },
-    { path: '/products', label: l('Products', 'பொருட்கள்') },
-    { path: '/projects', label: l('Our Projects', 'எங்கள் பணிகள்') },
-    { path: '/solar-calculator', label: l('Solar Calculator', 'சூரிய மின் கணிப்பான்') },
-    { path: '/reviews', label: l('Reviews', 'மதிப்புரைகள்') },
-    { path: '/contact', label: l('Contact Us', 'தொடர்பு') },
+    { path: '/projects', label: l('Projects', 'எங்கள் பணிகள்') },
+    { path: '/solar-calculator', label: l('Pricing', 'விலை மதிப்பீடு') },
+    { path: '/blog', label: l('Blog', 'கட்டுரைகள்') },
+    { path: '/contact', label: l('Contact', 'தொடர்பு') },
   ];
 
   constructor() {
@@ -46,6 +48,10 @@ export class App {
       }
     });
     effect(() => this.updateMetadata());
+  }
+
+  updateScroll() {
+    this.scrolled.set((this.document.defaultView?.scrollY ?? 0) > 25);
   }
 
   updateMetadata() {
