@@ -1,0 +1,103 @@
+<section class="page-head"><div class="container"><p class="eyebrow">OWNER ACCESS</p><h1>Business Dashboard</h1></div></section>
+<section class="section"><div class="container">
+  @switch (state()) {
+    @case ('starting') { <p role="status">Checking dashboard configuration…</p> }
+    @case ('unavailable') { <p role="status">The dashboard requires a configured Supabase project.</p> }
+    @case ('locked') {
+      <form class="panel admin-login" (submit)="signIn($event)">
+        <h2>Sign in</h2>
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="button button-yellow" [disabled]="busy()">Sign in</button>
+      </form>
+    }
+    @case ('ready') {
+      <div class="actions">
+        <div class="filter-bar admin-tabs">
+          @for (item of ['Enquiries','Catalogue & Projects','Business & Calculator','Analytics']; track item) { <button type="button" class="filter" (click)="tab.set(item)" [attr.aria-pressed]="tab() === item">{{ item }}</button> }
+        </div>
+        <button type="button" class="button button-outline button-small" (click)="signOut()">Sign out</button>
+      </div>
+      @switch (tab()) {
+        @case ('Enquiries') {
+          <div class="actions">
+            <input class="admin-search" type="search" aria-label="Search enquiries" placeholder="Search enquiries" (input)="query.set($any($event.target).value)">
+            <select class="filter" aria-label="Filter enquiry status" (change)="filter.set($any($event.target).value)"><option value="">All statuses</option>@for (status of statusNames; track status) { <option>{{ status }}</option> }</select>
+            <button class="button button-outline button-small" type="button" (click)="exportCsv()">Export filtered CSV</button>
+          </div>
+          <div class="admin-table" role="region" tabindex="0" aria-label="Enquiry table">
+            <table><thead><tr><th>Received</th><th>Customer</th><th>Contact</th><th>Service / product</th><th>Message</th><th>Status</th></tr></thead>
+            <tbody>@for (entry of filtered(); track entry.id) {
+              <tr><td>{{ entry.created_at | date:'mediumDate' }}</td><td>{{ entry.name }}<br>{{ entry.city }}</td><td>{{ entry.phone }}<br>{{ entry.email }}</td><td>{{ entry.service }}<br>{{ entry.product }} @if (entry.bill !== null) { <br>₹{{ entry.bill }} / month }</td><td>{{ entry.message }}</td>
+                <td><select class="admin-select" [value]="entry.status" [disabled]="busy()" [attr.aria-label]="'Status for ' + entry.name" (change)="setStatus(entry,$event)">@for (status of statusNames; track status) { <option [value]="status">{{ status }}</option> }</select></td></tr>
+            } @empty { <tr><td colspan="6">No enquiries to display.</td></tr> }</tbody></table>
+          </div>
+        }
+        @case ('Catalogue & Projects') {
+          <div class="panel">
+            <div class="field-grid">
+              <label>Content type<select (change)="setKind($event)"><option value="service" [selected]="rowKind() === 'service'">Services</option><option value="product" [selected]="rowKind() === 'product'">Products</option><option value="project" [selected]="rowKind() === 'project'">Projects</option></select></label>
+              <label>Record<select (change)="setSlug($event)"><option value="" [selected]="!rowSlug()">Create new</option>@for (slug of presets(); track slug) { <option [value]="slug" [selected]="rowSlug() === slug">{{ slug }}</option> }</select></label>
+            </div>
+            <form (submit)="saveRecord($event)">
+              <div class="field-grid">
+                <label>URL slug<input name="slug" [value]="record().slug" [readonly]="!!rowSlug()" maxlength="80" required></label>
+                <label>Category<select name="category">@for (category of options(); track category) { <option [value]="category" [selected]="record().data['category'] === category">{{ category }}</option> }</select></label>
+                @for (field of formFields(); track field) {
+                  <label>{{ field }} in English<textarea rows="2" [name]="field + 'En'" [value]="localValue(field,'en')" [required]="field !== 'specifications' && field !== 'photoDescription'" maxlength="1800"></textarea></label>
+                  <label>{{ field }} in Tamil<textarea rows="2" [name]="field + 'Ta'" [value]="localValue(field,'ta')" [required]="field !== 'specifications' && field !== 'photoDescription'" maxlength="1800"></textarea></label>
+                }
+                @if (rowKind() === 'project') { <label>Verified system capacity<input name="capacity" [value]="record().data['capacity'] || ''" maxlength="80"></label> }
+                @if (rowKind() === 'service') {
+                  <label>FAQ question in English<input name="questionEn" [value]="faqValue('question','en')" maxlength="250"></label>
+                  <label>FAQ question in Tamil<input name="questionTa" [value]="faqValue('question','ta')" maxlength="250"></label>
+                  <label>FAQ answer in English<textarea name="answerEn" [value]="faqValue('answer','en')" maxlength="1000"></textarea></label>
+                  <label>FAQ answer in Tamil<textarea name="answerTa" [value]="faqValue('answer','ta')" maxlength="1000"></textarea></label>
+                }
+                <label>Approved image (JPEG, PNG or WebP)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+              </div>
+              @for (photo of photos(); track photo.src) {
+                <div class="actions admin-space"><a [href]="photo.src" target="_blank" rel="noopener">{{ photo.alt.en }}</a><button type="button" class="filter" [disabled]="busy()" (click)="removePhoto(photo.src)">Remove from project</button></div>
+              }
+              <label class="check-label"><input type="checkbox" name="permission"> I have approval to publish the selected image.</label>
+              <label class="check-label"><input type="checkbox" name="published" [checked]="record().published"> Publish verified content</label>
+              <button type="submit" class="button button-yellow" [disabled]="busy()">Save content</button>
+            </form>
+          </div>
+        }
+        @case ('Business & Calculator') {
+          <div class="admin-forms">
+            <details class="panel" open><summary>Business information</summary>
+              <form (submit)="saveSettings($event,'business')">
+                <div class="field-grid">
+                  @for (field of businessInputs; track field) {
+                    <label>{{ field }}<input [name]="field" [value]="businessValues()[field]" [required]="field !== 'whatsapp'" maxlength="350"></label>
+                  }
+                  @for (asset of ['hero','storefront','logo']; track asset) { <label>{{ asset }} image<input type="file" [name]="asset" accept="image/jpeg,image/png,image/webp"></label> }
+                </div>
+                <label class="check-label"><input type="checkbox" name="permission"> I have approval to publish the selected images.</label>
+                <button type="submit" class="button button-yellow" [disabled]="busy()">Save business details</button>
+              </form>
+            </details>
+            <details class="panel"><summary>Calculator assumptions</summary>
+              <form (submit)="saveSettings($event,'calculator')">
+                <div class="field-grid">
+                  @for (field of assumptionInputs; track field) {
+                    <label>{{ field }}<input [name]="field" [value]="calculatorValues()[field]" type="number" min=".1" max="10000000" step="any" required></label>
+                  }
+                </div>
+                <button type="submit" class="button button-yellow" [disabled]="busy()">Save assumptions</button>
+              </form>
+            </details>
+          </div>
+        }
+        @case ('Analytics') {
+          <div class="panel"><h2>Page views</h2><p><strong>{{ count() }}</strong> page views across the latest {{ days().length }} recorded days.</p>
+            <ul>@for (day of days(); track day.day) { <li>{{ day.day }} · {{ day.views }}</li> }</ul>
+          </div>
+        }
+      }
+    }
+  }
+  @if (message()) { <p role="status" class="form-message">{{ message() }}</p> }
+</div></section>

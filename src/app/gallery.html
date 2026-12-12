@@ -1,0 +1,47 @@
+<div class="masonry" [class.google-content]="google()">
+  @for (photo of photos(); track $index) {
+    <button type="button" class="gallery-thumb" (click)="open($index, $event.target)">
+      <img [src]="photo.preview || photo.src" [alt]="site.label(photo.alt)" loading="lazy">
+      <span><lucide-icon name="images" size="17" /> {{ site.label(photo.alt) }}</span>
+    </button>
+  }
+  @if (google() && photos().length) {
+    <p class="google-attribution" translate="no">Google Maps</p>
+  }
+</div>
+<dialog #viewer class="photo-viewer" (keydown)="key($event)" (close)="restoreFocus()" [attr.aria-label]="site.tr('Image preview','பட முன்னோட்டம்')">
+  @if (previewOpen() && current(); as photo) {
+    <div class="viewer-top">
+      <span aria-live="polite">{{ active() + 1 }} / {{ photos().length }}</span>
+      <div>
+        <button type="button" (click)="adjust(zoom() - .5)" [attr.aria-label]="site.tr('Zoom out','சிறிதாக்கு')"><lucide-icon name="minus" /></button>
+        <button type="button" (click)="adjust(zoom() + .5)" [attr.aria-label]="site.tr('Zoom in','பெரிதாக்கு')"><lucide-icon name="plus" /></button>
+        <button type="button" (click)="close()" autofocus [attr.aria-label]="site.tr('Close preview','முன்னோட்டத்தை மூடு')"><lucide-icon name="x" /></button>
+      </div>
+    </div>
+    <div class="viewer-image" (pointerdown)="pointerDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerUp($event)" (pointercancel)="pointerUp($event)" (dblclick)="adjust(zoom() === 1 ? 2 : 1)">
+      <img [src]="photo.src" [alt]="site.label(photo.alt)" draggable="false" [style.transform]="'translate(' + offset().x + 'px,' + offset().y + 'px) scale(' + zoom() + ')'">
+    </div>
+    @if (photos().length > 1) {
+      <button class="viewer-prev" type="button" (click)="change(-1)" [attr.aria-label]="site.tr('Previous image','முந்தைய படம்')"><lucide-icon name="chevron-left" /></button>
+      <button class="viewer-next" type="button" (click)="change(1)" [attr.aria-label]="site.tr('Next image','அடுத்த படம்')"><lucide-icon name="chevron-right" /></button>
+    }
+    <div class="viewer-caption">
+      <span>{{ site.label(photo.alt) }}</span>
+      @if (photo.credit) { <span>{{ photo.credit }}</span> }
+      @if (photo.author?.length) {
+        <div class="attributions">
+          @for (author of photo.author; track $index) {
+            <a [href]="author.profile || photo.original" target="_blank" rel="noopener">
+              @if (author.avatar) { <img [src]="author.avatar" alt="" width="26" height="26"> }
+              {{ author.name }}
+            </a>
+          }
+        </div>
+      }
+      @if (google()) { <span class="google-attribution" translate="no">Google Maps</span> }
+      @if (photo.original) { <a [href]="photo.original" target="_blank" rel="noopener">{{ site.tr('View source','மூலத்தைக் காண்க') }}</a> }
+      @if (photo.flag) { <a [href]="photo.flag" target="_blank" rel="noopener">{{ site.tr('Report this photo to Google','இந்தப் படத்தை Google-க்குப் புகாரளிக்கவும்') }}</a> }
+    </div>
+  }
+</dialog>

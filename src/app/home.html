@@ -1,0 +1,97 @@
+<section class="hero" [class.has-photo]="site.company().hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow hero-kicker"><span></span>{{ site.tr('SOLAR & ELECTRICAL SOLUTIONS', 'சூரிய மின் மற்றும் மின் தீர்வுகள்') }}</p>
+      <h1>{{ site.tr('Power Your Future with', 'உங்கள் எதிர்காலத்துக்கு') }} <em>{{ site.tr('Clean Solar Energy', 'தூய சூரிய மின்சாரம்') }}</em></h1>
+      <p class="hero-sub">{{ site.tr('Discover smarter energy solutions for your home and business. Reduce your dependence on conventional electricity and move towards a sustainable future.', 'உங்கள் வீடு மற்றும் வணிகத்துக்கு ஏற்ற ஆற்றல் தீர்வுகளைக் கண்டறியுங்கள். வழக்கமான மின்சாரத்தின் மீதான சார்பைக் குறைத்து, நிலையான எதிர்காலத்தை நோக்கிச் செல்லுங்கள்.') }}</p>
+      <div class="hero-actions">
+        <a routerLink="/contact" fragment="enquiry" class="button button-yellow">{{ site.tr('Get a Solar Quote', 'சூரிய மின் விலைப்புள்ளி') }} <lucide-icon name="arrow-up-right" size="18" /></a>
+        <a [href]="site.tel()" class="button button-ghost"><lucide-icon name="phone" size="17" /> {{ site.tr('Talk to Our Expert','எங்கள் நிபுணரை அழையுங்கள்') }}</a>
+      </div>
+      <div class="hero-links">
+        <a routerLink="/services"><lucide-icon name="arrow-down" size="16" /> {{ site.tr('Explore our services', 'சேவைகளைப் பாருங்கள்') }}</a>
+        <a class="hero-rating" [href]="site.readReviews()" target="_blank" rel="noopener">
+          <lucide-icon name="star" size="16" /> {{ site.places()?.rating ?? site.snapshot.rating }}/5 · {{ site.places()?.count ?? site.snapshot.count }}
+          {{ site.tr('reviews','மதிப்புரைகள்') }} <span class="google-attribution" translate="no">Google Maps</span>
+          @if (!site.places()?.rating) { <span class="rating-date">{{ site.tr(site.snapshot.dateEn,site.snapshot.dateTa) }}</span> }
+        </a>
+      </div>
+    </div>
+    <figure class="hero-visual">
+      @if (site.company().hero; as photo) {
+        <img [src]="photo" [alt]="site.tr('Owner-approved photograph of a rooftop solar installation','உரிமையாளர் அங்கீகரித்த மேற்கூரை சூரிய மின் நிறுவல் படம்')" fetchpriority="high" width="940" height="650">
+      } @else {
+        <img src="/assets/images/hero/rooftop-diagram.webp" [alt]="site.tr('Technical illustration of solar panels on a pitched roof','சாய்வுக் கூரையில் சூரியப் பலகைகள் அமைந்திருக்கும் விளக்கப்படம்')" fetchpriority="high" width="940" height="650">
+        <figcaption><span></span>{{ site.tr('Rooftop solar illustration', 'மேற்கூரை சூரிய மின் விளக்கப்படம்') }}</figcaption>
+      }
+    </figure>
+  </div>
+</section>
+
+<section class="benefit-strip" [attr.aria-label]="site.tr('Benefits of solar energy','சூரிய மின்சார நன்மைகள்')">
+  <div class="container benefit-grid">
+    @for (benefit of benefits; track benefit.icon) {
+      <div class="benefit">
+        <span class="benefit-icon"><lucide-icon [name]="benefit.icon" size="24" /></span>
+        <div><strong>{{ site.label(benefit.title) }}</strong><p>{{ site.label(benefit.detail) }}</p></div>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div><p class="eyebrow">{{ site.tr('WHAT WE DO', 'எங்கள் பணி') }}</p><h2>{{ site.tr('Solar for everyday life.', 'அன்றாட வாழ்வுக்கு சூரிய மின்சாரம்.') }}</h2></div>
+      <a routerLink="/services" class="button button-outline">{{ site.tr('Explore Services', 'சேவைகளைப் பாருங்கள்') }} <lucide-icon name="arrow-up-right" size="18" /></a>
+    </div>
+    <div class="card-grid home-cards">
+      @for (item of highlights(); track item.slug) {
+        <article class="topic-card">
+          @if (item.image) { <img [src]="item.image" [alt]="site.label(item.title)" loading="lazy" class="card-media"> }
+          <div class="card-content">
+            <span class="topic-icon" [attr.data-category]="item.category"><lucide-icon [name]="item.icon" size="25" /></span>
+            <h3>{{ site.label(item.title) }}</h3>
+            <p>{{ site.label(item.description) }}</p>
+            <a [routerLink]="['/services', item.slug]" class="text-link" [attr.aria-label]="site.tr('Learn more about ', 'மேலும் அறியுங்கள் ') + site.label(item.title)">{{ site.tr('Learn more', 'மேலும் அறியுங்கள்') }} <lucide-icon name="arrow-right" size="16" /></a>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section section-muted">
+  <div class="container callout-grid">
+    <article class="feature feature-dark">
+      <div class="feature-icon"><lucide-icon name="calculator" size="27" /></div>
+      <h2>{{ site.tr('What could you save with solar?', 'சூரிய மின்சாரத்தில் எவ்வளவு சேமிக்கலாம்?') }}</h2>
+      <p>{{ site.tr('Use your electricity bill to estimate system size, generation and potential savings.', 'மின் கட்டணத்திலிருந்து அமைப்பின் அளவு, உற்பத்தி, சேமிப்பு ஆகியவற்றை மதிப்பிடுங்கள்.') }}</p>
+      <a class="button button-yellow" routerLink="/solar-calculator">{{ site.tr('Calculate Savings', 'சேமிப்பைக் கணக்கிடுங்கள்') }} <lucide-icon name="arrow-up-right" size="17" /></a>
+    </article>
+    <article class="feature feature-light">
+      <div class="feature-icon"><lucide-icon name="sun" size="28" /></div>
+      <h2>{{ site.tr('PM Surya Ghar rooftop subsidy', 'PM Surya Ghar மேற்கூரை மானியம்') }}</h2>
+      <p>{{ site.tr('Check residential eligibility and learn how to apply through the government portal.', 'வீட்டுத் தகுதியைச் சரிபார்த்து அரசு இணையதளம் வழியாக விண்ணப்பிக்கும் முறையை அறியுங்கள்.') }}</p>
+      <a class="button button-outline" routerLink="/subsidy">{{ site.tr('Read the Subsidy Guide', 'மானிய வழிகாட்டியைப் படியுங்கள்') }} <lucide-icon name="arrow-up-right" size="17" /></a>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-heading"><div><p class="eyebrow">{{ site.tr('HOW IT WORKS', 'செயல்முறை') }}</p><h2>{{ site.tr('From enquiry to switch-on.', 'விசாரணை முதல் இயக்கம் வரை.') }}</h2></div></div>
+    <ol class="process-list">
+      @for (phase of phases; track phase.en; let index = $index) {
+        <li><span>{{ index + 1 }}</span><strong>{{ site.label(phase) }}</strong></li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="section last-cta">
+  <div class="container section-heading">
+    <div><h2>{{ site.tr('Let’s talk about your roof.', 'உங்கள் மேற்கூரையைப் பற்றிப் பேசலாம்.') }}</h2><p>{{ site.tr('Tell us where you are and what you’d like to power.', 'உங்கள் இடத்தையும் மின்சாரம் தேவைப்படும் பயன்பாட்டையும் சொல்லுங்கள்.') }}</p></div>
+    <a class="button button-yellow" routerLink="/contact" fragment="enquiry">{{ site.tr('Get a Solar Quote', 'சூரிய மின் விலைப்புள்ளி') }} <lucide-icon name="arrow-up-right" size="18" /></a>
+  </div>
+</section>

@@ -1,0 +1,66 @@
+<a class="skip" href="#main">{{ site.tr('Skip to content', 'உள்ளடக்கத்திற்குச் செல்லவும்') }}</a>
+<div class="utility">
+  <div class="container utility-inner">
+    <span><lucide-icon name="map-pin" size="14" /> {{ site.tr('Vaniyambadi, Tamil Nadu','வாணியம்பாடி, தமிழ்நாடு') }}</span>
+    <div><span class="utility-hours"><lucide-icon name="clock-3" size="14" /> {{ site.tr(site.company().hours,site.company().hoursTa) }}</span>
+      <a [href]="site.tel()"><lucide-icon name="phone" size="14" /> {{ site.company().phone }}</a></div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container nav-row">
+    <a routerLink="/" class="brand" [attr.aria-label]="site.company().name">
+      <img [src]="site.company().logo || '/assets/images/branding/mark.svg'" alt="" width="44" height="44">
+      <span><strong>HI TECH SOLAR</strong><small>ENERGY SOLUTION</small></span>
+    </a>
+    <button type="button" class="icon-button menu-toggle" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-controls="main-navigation" [attr.aria-label]="site.tr('Toggle menu','பட்டியலைத் திறக்க அல்லது மூட')">
+      <lucide-icon [name]="menu() ? 'x' : 'menu'" size="22" />
+    </button>
+    <nav id="main-navigation" class="nav-links" [class.open]="menu()" [attr.aria-label]="site.tr('Main navigation','முதன்மைப் பட்டியல்')">
+      @for (link of links; track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{exact: link.path === '/'}" ariaCurrentWhenActive="page">{{ site.label(link.label) }}</a>
+      }
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="lang" (click)="site.setLanguage(site.language() === 'en' ? 'ta' : 'en')" [attr.aria-label]="site.tr('Read in Tamil (தமிழ்)','EN · ஆங்கிலத்தில் படிக்க')">
+        <lucide-icon name="globe-2" size="17" /> <span>{{ site.tr('தமிழ்', 'EN') }}</span>
+      </button>
+      <a class="button button-small button-yellow nav-quote" routerLink="/contact" fragment="enquiry">{{ site.tr('Get a Quote','விலைப்புள்ளி பெறுங்கள்') }} <lucide-icon name="arrow-up-right" size="16" /></a>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"><router-outlet /></main>
+
+<footer class="footer">
+  <div class="container footer-content">
+    <div class="footer-company">
+      <a routerLink="/" class="brand" [attr.aria-label]="site.company().name">
+        <img [src]="site.company().logo || '/assets/images/branding/mark.svg'" alt="" width="44" height="44">
+        <span><strong>HI TECH SOLAR</strong><small>ENERGY SOLUTION</small></span>
+      </a>
+      <p>{{ site.tr('Solar energy and electrical solutions in Vaniyambadi, Tamil Nadu.', 'வாணியம்பாடி, தமிழ்நாட்டில் சூரிய மின்சார மற்றும் மின் தீர்வுகள்.') }}</p>
+    </div>
+    <div>
+      <h2>{{ site.tr('Explore','பார்வையிடுங்கள்') }}</h2>
+      <a routerLink="/services">{{ site.tr('Services','சேவைகள்') }}</a>
+      <a routerLink="/products">{{ site.tr('Products','பொருட்கள்') }}</a>
+      <a routerLink="/solar-calculator">{{ site.tr('Solar Calculator','சூரிய மின் கணிப்பான்') }}</a>
+      <a routerLink="/subsidy">{{ site.tr('Solar Subsidy Guide','சூரிய மானிய வழிகாட்டி') }}</a>
+    </div>
+    <div>
+      <h2>{{ site.tr('Visit or call','நேரில் வாருங்கள் அல்லது அழையுங்கள்') }}</h2>
+      <a [href]="listing" target="_blank" rel="noopener">{{ site.tr(site.company().address,site.company().addressTa) }}</a>
+      <a [href]="site.tel()">{{ site.company().phone }}</a>
+      <span>{{ site.tr(site.company().hours,site.company().hoursTa) }}</span>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© {{ site.company().name }}</span>
+    <div><a routerLink="/privacy">{{ site.tr('Privacy','தனியுரிமை') }}</a><a routerLink="/terms">{{ site.tr('Terms','விதிமுறைகள்') }}</a></div>
+  </div>
+</footer>
+<div class="float-actions">
+  @if (site.whatsapp(); as chat) { <a class="float-chat" [href]="chat" target="_blank" rel="noopener" aria-label="WhatsApp"><lucide-icon name="message-circle" size="23" /></a> }
+  <a class="float-call" [href]="site.tel()" [attr.aria-label]="site.tr('Call the shop','கடையை அழைக்கவும்')"><lucide-icon name="phone" size="21" /></a>
+</div>
